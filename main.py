@@ -32,37 +32,57 @@ def display_menu():
         item2 = menu_items[i + 1] if i + 1 < len(menu_items) else {'id': '', 'name': '', 'price': ''}
         print(f"{item1['id']:<5} {item1['name']:<16} {item1['price']:<5} || "
               f"{item2['id']:<5} {item2['name']:<18} {item2['price']:<12}")
-    
+
     print("0. Exit")
+
 
 # Step 2: Take Order
 def take_order():
     order = []
     while True:
-        choice = int(input("Enter the item's ID that you want to order: "))
+        try:
+            choice = int(input("Enter the item's ID that you want to order: "))
+        except ValueError:
+            print("Invalid choice. Enter a numeric menu ID.")
+            continue
+
         if choice == 0:
             break
-        quantity = int(input(f"Enter the quantity of the item: "))
-        if choice <= len(menu_items) and choice >= 1:
-            item = {
-                'item': menu_items[choice - 1]['name'],
-                'qty': quantity,
-                'price': menu_items[choice - 1]['price']
-            }
-            order.append(item)
-        else:
+
+        selected_item = next((item for item in menu_items if item['id'] == choice), None)
+        if selected_item is None:
             print("Invalid choice. Please try again.")
+            continue
+
+        try:
+            quantity = int(input("Enter the quantity of the item: "))
+        except ValueError:
+            print("Invalid quantity. Enter a positive whole number.")
+            continue
+
+        if quantity <= 0:
+            print("Invalid quantity. Enter a positive whole number.")
+            continue
+
+        order.append({
+            'item': selected_item['name'],
+            'qty': quantity,
+            'price': selected_item['price']
+        })
+
     return order
+
 
 # Step 3: Calculate Total Bill
 def calculate_total(order):
     return sum(item['price'] * item['qty'] for item in order)
 
+
 # Step 4: Print Bill
 def print_bill(order, total):
     current_time = datetime.datetime.now().strftime("%d-%m-%Y  %I:%M:%S %p")
-    order_number = random.randint(1,10)
-    
+    order_number = random.randint(1, 10)
+
     print("------------------------------------------------")
     print("                  * CMRIT Cafe *")
     print("------------------------------------------------")
@@ -78,6 +98,7 @@ def print_bill(order, total):
     print("------------------------------------------------")
     print("          Thank you for dining with us!")
     print("------------------------------------------------")
+
 
 # Main Program
 if __name__ == "__main__":
